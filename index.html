@@ -421,28 +421,63 @@
       <p class="hint">No image needed. Pick a pattern, move the sliders, and download the result as SVG, JPG, or EPS. Everything is drawn in your browser.</p>
       <label>Pattern
         <select id="pgPattern">
-          <option value="guilloche">Guilloche Rosette</option>
-          <option value="spirograph">Spirograph</option>
-          <option value="voronoi">Voronoi Cells</option>
-          <option value="dots">Dot Grid</option>
-          <option value="truchet">Truchet Tiles</option>
-          <option value="tessellation">Hexagonal Tessellation</option>
-          <option value="waves">Line Waves</option>
-          <option value="wavyrings">Wavy Rings</option>
-          <option value="halftone">Halftone</option>
-          <option value="stippling">Stippling</option>
-          <option value="hatching">Hatching</option>
-          <option value="penrose">Penrose Star Tiling</option>
-          <option value="fractaltree">Fractal Tree</option>
-          <option value="fieldlines">Field Lines</option>
-          <option value="sunburst">Sunburst</option>
-          <option value="concentric">Concentric Circles</option>
-          <option value="checker">Checkerboard</option>
-          <option value="zigzag">Zigzag Chevron</option>
-          <option value="spiral">Spiral</option>
-          <option value="contour">Contour Lines</option>
+          <optgroup label="Tileable (seamless)">
+            <option value="voronoi">Voronoi Cells</option>
+            <option value="dots">Dot Grid</option>
+            <option value="truchet">Truchet Tiles</option>
+            <option value="tessellation">Hexagonal Tessellation</option>
+            <option value="waves">Line Waves</option>
+            <option value="wavyrings">Wavy Rings</option>
+            <option value="halftone">Halftone</option>
+            <option value="stippling">Stippling</option>
+            <option value="hatching">Hatching</option>
+            <option value="fieldlines">Field Lines</option>
+            <option value="checker">Checkerboard</option>
+            <option value="zigzag">Zigzag Chevron</option>
+            <option value="contour">Contour Lines</option>
+            <option value="halftonelines">Halftone Lines</option>
+            <option value="halftonediamonds">Halftone Diamonds</option>
+            <option value="halftonecrosses">Halftone Crosses</option>
+            <option value="halftonerings">Halftone Rings</option>
+            <option value="halftonewaves">Halftone Waves</option>
+            <option value="tritessellation">Triangle Tessellation</option>
+            <option value="diamondgrid">Diamond Grid</option>
+            <option value="plusgrid">Plus Grid</option>
+            <option value="circlepacking">Circle Packing</option>
+            <option value="arcs">Arcs</option>
+            <option value="scallops">Scallops</option>
+            <option value="basketweave">Basket Weave</option>
+            <option value="herringbone">Herringbone</option>
+            <option value="diagstripes">Diagonal Stripes</option>
+            <option value="verticalbars">Vertical Bars</option>
+            <option value="concsquares">Concentric Squares</option>
+            <option value="gridwaves">Grid Waves</option>
+            <option value="maze">Maze</option>
+            <option value="brickwall">Brick Wall</option>
+            <option value="polkadots">Polka Dots</option>
+            <option value="starfield">Star Field</option>
+            <option value="floweroflife">Flower of Life</option>
+            <option value="islamicstar">Islamic Star</option>
+            <option value="greekkey">Greek Key</option>
+            <option value="quatrefoil">Quatrefoil</option>
+            <option value="chevronbands">Chevron Bands</option>
+            <option value="squiggle">Squiggle Lines</option>
+          </optgroup>
+          <optgroup label="Ornament (centered motif)">
+            <option value="guilloche">Guilloche Rosette</option>
+            <option value="spirograph">Spirograph</option>
+            <option value="penrose">Penrose Star Tiling</option>
+            <option value="sunburst">Sunburst</option>
+            <option value="concentric">Concentric Circles</option>
+            <option value="spiral">Spiral</option>
+            <option value="radiallines">Radial Lines</option>
+            <option value="opart">Op Art Circles</option>
+            <option value="waveinterf">Wave Interference</option>
+            <option value="petalradial">Petal Radial</option>
+          </optgroup>
         </select>
       </label>
+      <p class="hint" id="pgKindLabel"></p>
       <div id="pgGroup-guilloche">
         <label>Line count <span id="pgLinesVal">18</span>
           <input type="range" id="pgLines" min="4" max="40" value="18">
@@ -576,17 +611,6 @@
           <input type="range" id="pgPenIter" min="1" max="3" value="2">
         </label>
       </div>
-      <div id="pgGroup-fractaltree" hidden>
-        <label>Depth <span id="pgTreeDepthVal">5</span>
-          <input type="range" id="pgTreeDepth" min="2" max="8" value="5">
-        </label>
-        <label>Branch angle (degrees) <span id="pgTreeAngleVal">25</span>
-          <input type="range" id="pgTreeAngle" min="10" max="60" value="25">
-        </label>
-        <label>Shrink (%) <span id="pgTreeShrinkVal">70</span>
-          <input type="range" id="pgTreeShrink" min="50" max="80" step="5" value="70">
-        </label>
-      </div>
       <div id="pgGroup-fieldlines" hidden>
         <label>Line count <span id="pgFlLinesVal">30</span>
           <input type="range" id="pgFlLines" min="10" max="80" value="30">
@@ -658,10 +682,331 @@
           <button type="button" class="btn btn-small pg-seed-btn" data-target="pgCtSeed">Random Seed</button>
         </div>
       </div>
+      <div id="pgGroup-halftonelines" hidden>
+        <label>Line spacing (px) <span id="pgHlGapVal">40</span>
+          <input type="range" id="pgHlGap" min="20" max="80" value="40">
+        </label>
+        <label>Max thickness (px) <span id="pgHlMaxVal">16</span>
+          <input type="range" id="pgHlMax" min="4" max="30" value="16">
+        </label>
+        <label>Min thickness (px) <span id="pgHlMinVal">2</span>
+          <input type="range" id="pgHlMin" min="1" max="10" value="2">
+        </label>
+      </div>
+      <div id="pgGroup-halftonediamonds" hidden>
+        <label>Spacing (px) <span id="pgHdSpacingVal">50</span>
+          <input type="range" id="pgHdSpacing" min="30" max="100" value="50">
+        </label>
+        <label>Max size (px) <span id="pgHdMaxVal">18</span>
+          <input type="range" id="pgHdMax" min="6" max="30" value="18">
+        </label>
+        <label>Min size (px) <span id="pgHdMinVal">4</span>
+          <input type="range" id="pgHdMin" min="1" max="10" value="4">
+        </label>
+      </div>
+      <div id="pgGroup-halftonecrosses" hidden>
+        <label>Spacing (px) <span id="pgHcSpacingVal">50</span>
+          <input type="range" id="pgHcSpacing" min="30" max="100" value="50">
+        </label>
+        <label>Max size (px) <span id="pgHcMaxVal">18</span>
+          <input type="range" id="pgHcMax" min="6" max="30" value="18">
+        </label>
+        <label>Min size (px) <span id="pgHcMinVal">4</span>
+          <input type="range" id="pgHcMin" min="1" max="10" value="4">
+        </label>
+      </div>
+      <div id="pgGroup-halftonerings" hidden>
+        <label>Spacing (px) <span id="pgHrSpacingVal">50</span>
+          <input type="range" id="pgHrSpacing" min="30" max="100" value="50">
+        </label>
+        <label>Max radius (px) <span id="pgHrMaxVal">16</span>
+          <input type="range" id="pgHrMax" min="5" max="28" value="16">
+        </label>
+        <label>Min radius (px) <span id="pgHrMinVal">4</span>
+          <input type="range" id="pgHrMin" min="1" max="10" value="4">
+        </label>
+      </div>
+      <div id="pgGroup-halftonewaves" hidden>
+        <label>Spacing (px) <span id="pgHwSpacingVal">40</span>
+          <input type="range" id="pgHwSpacing" min="20" max="80" value="40">
+        </label>
+        <label>Max dot size (px) <span id="pgHwMaxVal">14</span>
+          <input type="range" id="pgHwMax" min="4" max="28" value="14">
+        </label>
+        <label>Min dot size (px) <span id="pgHwMinVal">2</span>
+          <input type="range" id="pgHwMin" min="1" max="10" value="2">
+        </label>
+        <label>Waves <span id="pgHwWavesVal">3</span>
+          <input type="range" id="pgHwWaves" min="1" max="8" value="3">
+        </label>
+      </div>
+      <div id="pgGroup-tritessellation" hidden>
+        <label>Cell size (px) <span id="pgTtSizeVal">80</span>
+          <input type="range" id="pgTtSize" min="40" max="160" value="80">
+        </label>
+        <label class="check"><input type="checkbox" id="pgTtAlt" checked> Alternate diagonal</label>
+      </div>
+      <div id="pgGroup-diamondgrid" hidden>
+        <label>Cell size (px) <span id="pgDgSizeVal">80</span>
+          <input type="range" id="pgDgSize" min="40" max="160" value="80">
+        </label>
+        <label>Diamond size (%) <span id="pgDgFillVal">80</span>
+          <input type="range" id="pgDgFill" min="40" max="100" step="5" value="80">
+        </label>
+      </div>
+      <div id="pgGroup-plusgrid" hidden>
+        <label>Spacing (px) <span id="pgPgSpacingVal">80</span>
+          <input type="range" id="pgPgSpacing" min="40" max="160" value="80">
+        </label>
+        <label>Arm length (px) <span id="pgPgArmVal">28</span>
+          <input type="range" id="pgPgArm" min="10" max="60" value="28">
+        </label>
+      </div>
+      <div id="pgGroup-circlepacking" hidden>
+        <label>Circle count <span id="pgCpCountVal">60</span>
+          <input type="range" id="pgCpCount" min="20" max="150" value="60">
+        </label>
+        <label>Min radius (px) <span id="pgCpMinVal">15</span>
+          <input type="range" id="pgCpMin" min="8" max="40" value="15">
+        </label>
+        <label>Max radius (px) <span id="pgCpMaxVal">50</span>
+          <input type="range" id="pgCpMax" min="20" max="90" value="50">
+        </label>
+        <div class="row wrap gap">
+          <label>Seed <input type="number" class="pg-seed" id="pgCpSeed" min="0" value="1"></label>
+          <button type="button" class="btn btn-small pg-seed-btn" data-target="pgCpSeed">Random Seed</button>
+        </div>
+      </div>
+      <div id="pgGroup-arcs" hidden>
+        <label>Arcs per row <span id="pgArPerRowVal">8</span>
+          <input type="range" id="pgArPerRow" min="4" max="16" value="8">
+        </label>
+        <label>Rows <span id="pgArRowsVal">8</span>
+          <input type="range" id="pgArRows" min="4" max="16" value="8">
+        </label>
+        <label>Arc height (%) <span id="pgArHeightVal">100</span>
+          <input type="range" id="pgArHeight" min="50" max="100" step="5" value="100">
+        </label>
+      </div>
+      <div id="pgGroup-scallops" hidden>
+        <label>Scallop width (px) <span id="pgScWidthVal">100</span>
+          <input type="range" id="pgScWidth" min="50" max="200" value="100">
+        </label>
+        <label>Rows <span id="pgScRowsVal">8</span>
+          <input type="range" id="pgScRows" min="4" max="16" value="8">
+        </label>
+        <label>Overlap (%) <span id="pgScOverlapVal">50</span>
+          <input type="range" id="pgScOverlap" min="0" max="80" step="10" value="50">
+        </label>
+      </div>
+      <div id="pgGroup-basketweave" hidden>
+        <label>Cell size (px) <span id="pgBwSizeVal">50</span>
+          <input type="range" id="pgBwSize" min="25" max="100" value="50">
+        </label>
+        <label>Inset (px) <span id="pgBwInsetVal">6</span>
+          <input type="range" id="pgBwInset" min="0" max="15" value="6">
+        </label>
+      </div>
+      <div id="pgGroup-herringbone" hidden>
+        <label>Band height (px) <span id="pgHbBandVal">100</span>
+          <input type="range" id="pgHbBand" min="50" max="200" value="100">
+        </label>
+        <label>Stripe spacing (px) <span id="pgHbGapVal">30</span>
+          <input type="range" id="pgHbGap" min="15" max="60" value="30">
+        </label>
+      </div>
+      <div id="pgGroup-diagstripes" hidden>
+        <label>Stripe width (px) <span id="pgDsWidthVal">40</span>
+          <input type="range" id="pgDsWidth" min="10" max="100" value="40">
+        </label>
+        <label>Gap (px) <span id="pgDsGapVal">40</span>
+          <input type="range" id="pgDsGap" min="10" max="100" value="40">
+        </label>
+        <label>Angle (degrees) <span id="pgDsAngleVal">45</span>
+          <input type="range" id="pgDsAngle" min="0" max="90" value="45">
+        </label>
+      </div>
+      <div id="pgGroup-verticalbars" hidden>
+        <label>Bar width (px) <span id="pgVbWidthVal">40</span>
+          <input type="range" id="pgVbWidth" min="10" max="100" value="40">
+        </label>
+        <label>Gap (px) <span id="pgVbGapVal">40</span>
+          <input type="range" id="pgVbGap" min="10" max="100" value="40">
+        </label>
+        <label>Width wave <span id="pgVbWaveVal">0</span>
+          <input type="range" id="pgVbWave" min="0" max="80" step="5" value="0">
+        </label>
+      </div>
+      <div id="pgGroup-concsquares" hidden>
+        <label>Count <span id="pgCsCountVal">12</span>
+          <input type="range" id="pgCsCount" min="4" max="30" value="12">
+        </label>
+        <label>Spacing (px) <span id="pgCsGapVal">40</span>
+          <input type="range" id="pgCsGap" min="15" max="80" value="40">
+        </label>
+      </div>
+      <div id="pgGroup-gridwaves" hidden>
+        <label>Grid spacing (px) <span id="pgGwSpacingVal">80</span>
+          <input type="range" id="pgGwSpacing" min="40" max="160" value="80">
+        </label>
+        <label>Amplitude (px) <span id="pgGwAmpVal">20</span>
+          <input type="range" id="pgGwAmp" min="0" max="50" value="20">
+        </label>
+        <label>Waves <span id="pgGwWavesVal">4</span>
+          <input type="range" id="pgGwWaves" min="1" max="10" value="4">
+        </label>
+      </div>
+      <div id="pgGroup-maze" hidden>
+        <label>Cells per side <span id="pgMzCellsVal">10</span>
+          <input type="range" id="pgMzCells" min="5" max="20" value="10">
+        </label>
+        <div class="row wrap gap">
+          <label>Seed <input type="number" class="pg-seed" id="pgMzSeed" min="0" value="1"></label>
+          <button type="button" class="btn btn-small pg-seed-btn" data-target="pgMzSeed">Random Seed</button>
+        </div>
+      </div>
+      <div id="pgGroup-brickwall" hidden>
+        <label>Brick width (px) <span id="pgBrWidthVal">125</span>
+          <input type="range" id="pgBrWidth" min="60" max="250" step="5" value="125">
+        </label>
+        <label>Brick height (px) <span id="pgBrHeightVal">50</span>
+          <input type="range" id="pgBrHeight" min="25" max="100" step="5" value="50">
+        </label>
+      </div>
+      <div id="pgGroup-polkadots" hidden>
+        <label>Dot count <span id="pgPdCountVal">120</span>
+          <input type="range" id="pgPdCount" min="20" max="400" step="10" value="120">
+        </label>
+        <label>Min size (px) <span id="pgPdMinVal">4</span>
+          <input type="range" id="pgPdMin" min="2" max="15" value="4">
+        </label>
+        <label>Max size (px) <span id="pgPdMaxVal">14</span>
+          <input type="range" id="pgPdMax" min="6" max="30" value="14">
+        </label>
+        <div class="row wrap gap">
+          <label>Seed <input type="number" class="pg-seed" id="pgPdSeed" min="0" value="1"></label>
+          <button type="button" class="btn btn-small pg-seed-btn" data-target="pgPdSeed">Random Seed</button>
+        </div>
+      </div>
+      <div id="pgGroup-starfield" hidden>
+        <label>Star count <span id="pgSfCountVal">150</span>
+          <input type="range" id="pgSfCount" min="20" max="500" step="10" value="150">
+        </label>
+        <label>Star size (px) <span id="pgSfSizeVal">8</span>
+          <input type="range" id="pgSfSize" min="3" max="20" value="8">
+        </label>
+        <div class="row wrap gap">
+          <label>Seed <input type="number" class="pg-seed" id="pgSfSeed" min="0" value="1"></label>
+          <button type="button" class="btn btn-small pg-seed-btn" data-target="pgSfSeed">Random Seed</button>
+        </div>
+      </div>
+      <div id="pgGroup-radiallines" hidden>
+        <label>Line count <span id="pgRlCountVal">72</span>
+          <input type="range" id="pgRlCount" min="12" max="180" value="72">
+        </label>
+        <label>Length (px) <span id="pgRlLenVal">460</span>
+          <input type="range" id="pgRlLen" min="200" max="500" step="10" value="460">
+        </label>
+        <label>Inner radius (px) <span id="pgRlInnerVal">60</span>
+          <input type="range" id="pgRlInner" min="0" max="200" step="10" value="60">
+        </label>
+      </div>
+      <div id="pgGroup-opart" hidden>
+        <label>Ring count <span id="pgOaCountVal">14</span>
+          <input type="range" id="pgOaCount" min="6" max="30" value="14">
+        </label>
+        <label>Gap growth (%) <span id="pgOaGapVal">100</span>
+          <input type="range" id="pgOaGap" min="60" max="160" step="5" value="100">
+        </label>
+        <label>Size shrink (%) <span id="pgOaSizeVal">90</span>
+          <input type="range" id="pgOaSize" min="60" max="100" step="5" value="90">
+        </label>
+      </div>
+      <div id="pgGroup-waveinterf" hidden>
+        <label>Ring spacing (px) <span id="pgWiGapVal">30</span>
+          <input type="range" id="pgWiGap" min="12" max="60" value="30">
+        </label>
+        <label>Ring count <span id="pgWiRingsVal">16</span>
+          <input type="range" id="pgWiRings" min="6" max="30" value="16">
+        </label>
+        <label>Center distance (px) <span id="pgWiDistVal">300</span>
+          <input type="range" id="pgWiDist" min="100" max="500" step="10" value="300">
+        </label>
+      </div>
+      <div id="pgGroup-petalradial" hidden>
+        <label>Petal count <span id="pgPrCountVal">12</span>
+          <input type="range" id="pgPrCount" min="6" max="24" value="12">
+        </label>
+        <label>Petal length (px) <span id="pgPrLenVal">380</span>
+          <input type="range" id="pgPrLen" min="150" max="480" step="10" value="380">
+        </label>
+        <label>Petal width (px) <span id="pgPrWidthVal">90</span>
+          <input type="range" id="pgPrWidth" min="30" max="180" step="5" value="90">
+        </label>
+      </div>
+      <div id="pgGroup-floweroflife" hidden>
+        <label>Circle radius (px) <span id="pgFlRadiusVal">60</span>
+          <input type="range" id="pgFlRadius" min="30" max="100" value="60">
+        </label>
+        <label>Spacing (%) <span id="pgFlOverlapVal">100</span>
+          <input type="range" id="pgFlOverlap" min="80" max="120" step="5" value="100">
+        </label>
+      </div>
+      <div id="pgGroup-islamicstar" hidden>
+        <label>Star size (px) <span id="pgIsSizeVal">50</span>
+          <input type="range" id="pgIsSize" min="25" max="100" value="50">
+        </label>
+        <label>Spacing (px) <span id="pgIsSpacingVal">100</span>
+          <input type="range" id="pgIsSpacing" min="50" max="200" value="100">
+        </label>
+        <label>Inner ratio (%) <span id="pgIsInnerVal">45</span>
+          <input type="range" id="pgIsInner" min="25" max="70" step="5" value="45">
+        </label>
+      </div>
+      <div id="pgGroup-greekkey" hidden>
+        <label>Cell size (px) <span id="pgGkSizeVal">100</span>
+          <input type="range" id="pgGkSize" min="50" max="200" value="100">
+        </label>
+        <label>Line inset (px) <span id="pgGkInsetVal">12</span>
+          <input type="range" id="pgGkInset" min="6" max="25" value="12">
+        </label>
+      </div>
+      <div id="pgGroup-quatrefoil" hidden>
+        <label>Cell size (px) <span id="pgQfSizeVal">100</span>
+          <input type="range" id="pgQfSize" min="50" max="200" value="100">
+        </label>
+        <label>Lobe size (%) <span id="pgQfLobeVal">35</span>
+          <input type="range" id="pgQfLobe" min="20" max="45" step="5" value="35">
+        </label>
+      </div>
+      <div id="pgGroup-chevronbands" hidden>
+        <label>Band height (px) <span id="pgCbHeightVal">60</span>
+          <input type="range" id="pgCbHeight" min="20" max="120" value="60">
+        </label>
+        <label>Gap (px) <span id="pgCbGapVal">40</span>
+          <input type="range" id="pgCbGap" min="10" max="100" value="40">
+        </label>
+        <label>Chevron depth (px) <span id="pgCbDepthVal">80</span>
+          <input type="range" id="pgCbDepth" min="20" max="160" value="80">
+        </label>
+      </div>
+      <div id="pgGroup-squiggle" hidden>
+        <label>Line count <span id="pgSqLinesVal">14</span>
+          <input type="range" id="pgSqLines" min="4" max="40" value="14">
+        </label>
+        <label>Amplitude (px) <span id="pgSqAmpVal">30</span>
+          <input type="range" id="pgSqAmp" min="5" max="80" value="30">
+        </label>
+        <div class="row wrap gap">
+          <label>Seed <input type="number" class="pg-seed" id="pgSqSeed" min="0" value="1"></label>
+          <button type="button" class="btn btn-small pg-seed-btn" data-target="pgSqSeed">Random Seed</button>
+        </div>
+      </div>
       <div class="row wrap gap">
         <label>Line color <input type="color" id="pgColor" value="#000000"></label>
         <label>Background color <input type="color" id="pgBg" value="#ffffff"></label>
         <button type="button" class="btn btn-small" id="pgPaletteRandom">Random</button>
+        <label class="check"><input type="checkbox" id="pgTile2x2"> Preview 2x2 (check seams)</label>
         <label id="pgThicknessWrap">Line thickness <span id="pgThicknessVal">2</span>
           <input type="range" id="pgThickness" min="0.5" max="12" step="0.5" value="2">
         </label>
