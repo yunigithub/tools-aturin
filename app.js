@@ -1754,6 +1754,494 @@ function pgVoronoiCells(p) {
   }
   return cells;
 }
+function pgVal(id, def) {
+  const el = $(id);
+  if (!el) return def;
+  const v = Number(el.value);
+  return isNaN(v) ? def : v;
+}
+function pgChecked(id) {
+  const el = $(id);
+  return el ? el.checked : false;
+}
+function pgPath(d, p, sw) {
+  return '<path d="' + d + '" fill="none" stroke="' + p.color + '" stroke-width="' + (sw || 2) + '"/>';
+}
+function pgStarPoints(cx, cy, rOut, rIn, rot) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) {
+    const r = k % 2 === 0 ? rOut : rIn;
+    const a = (rot || 0) + k * Math.PI / 5 - Math.PI / 2;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return pts;
+}
+function pgDots(p) {
+  const sp = Math.max(10, p.dotSpacing), r = Math.max(1, p.dotSize);
+  let out = '';
+  for (let y = sp / 2; y < 1000; y += sp) {
+    for (let x = sp / 2; x < 1000; x += sp) {
+      out += '<circle cx="' + pgFmt(x) + '" cy="' + pgFmt(y) + '" r="' + pgFmt(r) + '" fill="' + p.color + '"/>';
+    }
+  }
+  return out;
+}
+function pgTruchet(p) {
+  const s = Math.max(20, p.truchetSize), r = s / 2, rr = pgFmt(r);
+  const rand = pgMulberry32(p.truchetSeed * 1000 + 13);
+  let out = '';
+  for (let y = 0; y < 1000; y += s) {
+    for (let x = 0; x < 1000; x += s) {
+      const v = Math.floor(rand() * 4);
+      const mx = pgFmt(x + r), my = pgFmt(y + r);
+      const x2 = pgFmt(x + s), y2 = pgFmt(y + s);
+      const xs = pgFmt(x), ys = pgFmt(y);
+      if (v === 0) {
+        out += pgPath('M' + mx + ' ' + ys + ' A' + rr + ' ' + rr + ' 0 0 1 ' + xs + ' ' + my + ' M' + mx + ' ' + y2 + ' A' + rr + ' ' + rr + ' 0 0 1 ' + x2 + ' ' + my, p);
+      } else if (v === 1) {
+        out += pgPath('M' + mx + ' ' + ys + ' A' + rr + ' ' + rr + ' 0 0 0 ' + x2 + ' ' + my + ' M' + xs + ' ' + my + ' A' + rr + ' ' + rr + ' 0 0 0 ' + mx + ' ' + y2, p);
+      } else if (v === 2) {
+        out += pgPath('M' + xs + ' ' + ys + ' L' + x2 + ' ' + y2, p);
+      } else {
+        out += pgPath('M' + x2 + ' ' + ys + ' L' + xs + ' ' + y2, p);
+      }
+    }
+  }
+  return out;
+}
+function pgTessellation(p) {
+  const s = Math.max(15, p.hexSize), w = Math.max(1, p.hexWeight);
+  const dx = Math.sqrt(3) * s, dy = 1.5 * s;
+  let out = '';
+  let row = 0;
+  for (let cy = 0; cy < 1000 + s; cy += dy, row++) {
+    const off = row % 2 === 0 ? 0 : dx / 2;
+    for (let cx = -s; cx < 1000 + s; cx += dx) {
+      const pts = [];
+      for (let k = 0; k < 6; k++) {
+        const a = (60 * k - 90) * Math.PI / 180;
+        pts.push(pgFmt(cx + off + s * Math.cos(a)) + ',' + pgFmt(cy + s * Math.sin(a)));
+      }
+      out += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="' + p.color + '" stroke-width="' + w + '"/>';
+    }
+  }
+  return out;
+}
+function pgWaves(p) {
+  const n = Math.max(1, Math.round(p.waveLines));
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const y0 = (i + 0.5) * 1000 / n;
+    let d = '';
+    for (let x = 0; x <= 1000; x += 20) {
+      const y = y0 + p.waveAmp * Math.sin(p.waveFreq * Math.PI * 2 * x / 1000);
+      d += (x === 0 ? 'M' : 'L') + pgFmt(x) + ' ' + pgFmt(y);
+    }
+    out += pgPath(d, p);
+  }
+  return out;
+}
+function pgWavyRings(p) {
+  const cx = 500, cy = 500, maxR = 460;
+  const n = Math.max(1, Math.round(p.wrRings));
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const rb = maxR * (i + 1) / n;
+    let d = '';
+    for (let s = 0; s <= 360; s++) {
+      const th = s / 360 * Math.PI * 2;
+      const r = rb + p.wrAmp * Math.sin(p.wrLobes * th);
+      d += (s === 0 ? 'M' : 'L') + pgFmt(cx + r * Math.cos(th)) + ' ' + pgFmt(cy + r * Math.sin(th));
+    }
+    out += pgPath(d + 'Z', p);
+  }
+  return out;
+}
+function pgHalftone(p) {
+  const sp = 40, a = p.htAngle * Math.PI / 180;
+  const ux = Math.cos(a), uy = Math.sin(a);
+  let out = '';
+  for (let y = sp / 2; y < 1000; y += sp) {
+    for (let x = sp / 2; x < 1000; x += sp) {
+      let g = ((x - 500) * ux + (y - 500) * uy) / 1000 + 0.5;
+      g = Math.max(0, Math.min(1, g));
+      const r = p.htMin + (p.htMax - p.htMin) * g;
+      out += '<circle cx="' + pgFmt(x) + '" cy="' + pgFmt(y) + '" r="' + pgFmt(r) + '" fill="' + p.color + '"/>';
+    }
+  }
+  return out;
+}
+function pgStippling(p) {
+  const rand = pgMulberry32(p.stipSeed * 1000 + 29);
+  const n = Math.max(10, Math.round(p.stipCount));
+  let out = '', made = 0, guard = 0;
+  while (made < n && guard++ < n * 30) {
+    const x = rand() * 1000, y = rand() * 1000;
+    const d = Math.hypot(x - 500, y - 500) / 700;
+    if (rand() > Math.pow(Math.max(0, 1 - d), 1.2)) continue;
+    const r = p.stipSize * (0.7 + 0.6 * rand());
+    out += '<circle cx="' + pgFmt(x) + '" cy="' + pgFmt(y) + '" r="' + pgFmt(r) + '" fill="' + p.color + '"/>';
+    made++;
+  }
+  return out;
+}
+function pgHatching(p) {
+  const mk = (deg) => {
+    const a = deg * Math.PI / 180;
+    const dx = Math.cos(a), dy = Math.sin(a);
+    const nx = -dy, ny = dx;
+    let s = '';
+    for (let off = -707; off <= 707; off += Math.max(4, p.hatchGap)) {
+      const cx = 500 + nx * off, cy = 500 + ny * off;
+      s += '<line x1="' + pgFmt(cx - dx * 800) + '" y1="' + pgFmt(cy - dy * 800) + '" x2="' + pgFmt(cx + dx * 800) + '" y2="' + pgFmt(cy + dy * 800) + '" stroke="' + p.color + '" stroke-width="2"/>';
+    }
+    return s;
+  };
+  let out = '<defs><clipPath id="pgClipHatch"><rect x="0" y="0" width="1000" height="1000"/></clipPath></defs>';
+  out += '<g clip-path="url(#pgClipHatch)">' + mk(p.hatchAngle);
+  if (p.hatchCross) out += mk(p.hatchAngle + 90);
+  return out + '</g>';
+}
+function pgPenrose(p) {
+  const R = Math.max(10, p.penSize), rIn = R * 0.382;
+  const dx = R * 1.9, dy = R * 1.65;
+  let out = '';
+  let row = 0;
+  for (let cy = R; cy < 1000 + R; cy += dy, row++) {
+    const off = row % 2 === 0 ? 0 : dx / 2;
+    for (let cx = R; cx < 1000 + R; cx += dx) {
+      for (let layer = 0; layer < Math.max(1, Math.round(p.penIter)); layer++) {
+        const sc = 1 - layer * 0.32;
+        if (sc <= 0.2) break;
+        const pts = pgStarPoints(cx + off, cy, R * sc, rIn * sc, row % 2 === 0 ? 0 : Math.PI / 5);
+        out += '<polygon points="' + pts.map((pt) => pgFmt(pt[0]) + ',' + pgFmt(pt[1])).join(' ') + '" fill="none" stroke="' + p.color + '" stroke-width="2"/>';
+      }
+    }
+  }
+  return out;
+}
+function pgFractalTree(p) {
+  const depth = Math.max(1, Math.round(p.treeDepth));
+  const ang = p.treeAngle * Math.PI / 180;
+  const shrink = p.treeShrink / 100;
+  let d = '';
+  const branch = (x, y, a, len, dep) => {
+    const x2 = x + len * Math.sin(a), y2 = y - len * Math.cos(a);
+    d += 'M' + pgFmt(x) + ' ' + pgFmt(y) + 'L' + pgFmt(x2) + ' ' + pgFmt(y2);
+    if (dep <= 0) return;
+    branch(x2, y2, a - ang, len * shrink, dep - 1);
+    branch(x2, y2, a + ang, len * shrink, dep - 1);
+  };
+  branch(500, 980, 0, 230, depth);
+  return pgPath(d, p);
+}
+function pgFieldLines(p) {
+  const rand = pgMulberry32(p.flSeed * 1000 + 47);
+  const n = Math.max(1, Math.round(p.flLines));
+  const f = p.flFlow / 50;
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    let x = rand() * 1000, y = rand() * 1000;
+    let d = 'M' + pgFmt(x) + ' ' + pgFmt(y);
+    for (let s = 0; s < 70; s++) {
+      const th = f * 2 * Math.sin(x * 0.006 + p.flSeed) + f * 1.5 * Math.cos(y * 0.007 + p.flSeed * 1.7) + 0.3 * Math.sin((x + y) * 0.003);
+      x += Math.cos(th) * 14; y += Math.sin(th) * 14;
+      if (x < 0 || x > 1000 || y < 0 || y > 1000) break;
+      d += 'L' + pgFmt(x) + ' ' + pgFmt(y);
+    }
+    out += pgPath(d, p);
+  }
+  return out;
+}
+function pgSunburst(p) {
+  const n = Math.max(2, Math.round(p.sbRays));
+  const step = Math.PI * 2 / n, len = Math.max(50, p.sbLen), inner = Math.max(0, p.sbInner);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = i * step, a1 = a0 + step * 0.5;
+    const pts = [];
+    if (inner > 0) {
+      pts.push([500 + inner * Math.cos(a0), 500 + inner * Math.sin(a0)]);
+      pts.push([500 + inner * Math.cos(a1), 500 + inner * Math.sin(a1)]);
+    } else {
+      pts.push([500, 500]);
+    }
+    pts.push([500 + len * Math.cos(a1), 500 + len * Math.sin(a1)]);
+    pts.push([500 + len * Math.cos(a0), 500 + len * Math.sin(a0)]);
+    out += '<polygon points="' + pts.map((pt) => pgFmt(pt[0]) + ',' + pgFmt(pt[1])).join(' ') + '" fill="' + p.color + '"/>';
+  }
+  return out;
+}
+function pgConcentric(p) {
+  const n = Math.max(1, Math.round(p.ccCount));
+  let out = '';
+  for (let i = 1; i <= n; i++) {
+    out += '<circle cx="500" cy="500" r="' + pgFmt(i * p.ccGap) + '" fill="none" stroke="' + p.color + '" stroke-width="2"/>';
+  }
+  return out;
+}
+function pgChecker(p) {
+  const cols = Math.max(1, Math.round(p.ckCols)), rows = Math.max(1, Math.round(p.ckRows));
+  const w = 1000 / cols, h = 1000 / rows;
+  let out = '';
+  for (let r = 0; r < rows; r++) {
+    const off = p.ckOffset && r % 2 === 1 ? -w / 2 : 0;
+    for (let c = -1; c <= cols; c++) {
+      if ((c + r) % 2 !== 0) continue;
+      const x = off + c * w;
+      if (x + w < 0 || x > 1000) continue;
+      out += '<rect x="' + pgFmt(x) + '" y="' + pgFmt(r * h) + '" width="' + pgFmt(w) + '" height="' + pgFmt(h) + '" fill="' + p.color + '"/>';
+    }
+  }
+  return out;
+}
+function pgZigzag(p) {
+  const n = Math.max(1, Math.round(p.zzRows));
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const y0 = (i + 0.5) * 1000 / n;
+    let d = '';
+    for (let x = 0; x <= 1000; x += 10) {
+      const t = x / 1000 * p.zzWaves;
+      const tri = Math.abs(((t % 2) + 2) % 2 - 1) * 2 - 1;
+      const y = y0 + p.zzAmp * tri;
+      d += (x === 0 ? 'M' : 'L') + pgFmt(x) + ' ' + pgFmt(y);
+    }
+    out += pgPath(d, p);
+  }
+  return out;
+}
+function pgSpiral(p) {
+  const turns = Math.max(0.5, p.spTurns);
+  let d = '';
+  const steps = Math.round(turns * 360);
+  for (let s = 0; s <= steps; s++) {
+    const th = s / steps * Math.PI * 2 * turns;
+    const r = p.spGap * th / (Math.PI * 2);
+    const x = 500 + r * Math.cos(th), y = 500 + r * Math.sin(th);
+    d += (s === 0 ? 'M' : 'L') + pgFmt(x) + ' ' + pgFmt(y);
+  }
+  return pgPath(d, p);
+}
+function pgContour(p) {
+  const rand = pgMulberry32(p.ctSeed * 1000 + 71);
+  const hills = [];
+  for (let h = 0; h < 2; h++) {
+    hills.push({
+      x: 280 + rand() * 440, y: 280 + rand() * 440,
+      ph1: rand() * Math.PI * 2, ph2: rand() * Math.PI * 2, ph3: rand() * Math.PI * 2,
+    });
+  }
+  const n = Math.max(1, Math.round(p.ctRings));
+  let out = '';
+  for (const hill of hills) {
+    for (let j = 1; j <= n; j++) {
+      const rb = j * 420 / n;
+      const amp = p.ctRough * (0.4 + rb / 420);
+      let d = '';
+      for (let s = 0; s <= 180; s++) {
+        const th = s / 180 * Math.PI * 2;
+        const r = rb + amp * (Math.sin(3 * th + hill.ph1) + 0.6 * Math.sin(7 * th + hill.ph2) + 0.4 * Math.sin(2 * th + hill.ph3));
+        const x = hill.x + r * Math.cos(th), y = hill.y + r * Math.sin(th);
+        d += (s === 0 ? 'M' : 'L') + pgFmt(x) + ' ' + pgFmt(y);
+      }
+      out += pgPath(d + 'Z', p);
+    }
+  }
+  return out;
+}
+const PG_NEW_BUILDERS = {
+  dots: pgDots, truchet: pgTruchet, tessellation: pgTessellation, waves: pgWaves,
+  wavyrings: pgWavyRings, halftone: pgHalftone, stippling: pgStippling, hatching: pgHatching,
+  penrose: pgPenrose, fractaltree: pgFractalTree, fieldlines: pgFieldLines, sunburst: pgSunburst,
+  concentric: pgConcentric, checker: pgChecker, zigzag: pgZigzag, spiral: pgSpiral, contour: pgContour,
+};
+const PG_FILE_NAMES = {
+  guilloche: 'guilloche-rosette', spirograph: 'spirograph-star', voronoi: 'voronoi-cells',
+  dots: 'dot-grid', truchet: 'truchet-tiles', tessellation: 'hexagonal-tessellation', waves: 'line-waves',
+  wavyrings: 'wavy-rings', halftone: 'halftone-dots', stippling: 'stippling-dots', hatching: 'hatching-lines',
+  penrose: 'penrose-star-tiling', fractaltree: 'fractal-tree', fieldlines: 'field-lines', sunburst: 'sunburst-rays',
+  concentric: 'concentric-circles', checker: 'checkerboard', zigzag: 'zigzag-chevron', spiral: 'archimedes-spiral',
+  contour: 'contour-lines',
+};
+function pgRgb(color) {
+  const m = /^#([0-9a-fA-F]{6})$/.exec(color || '');
+  if (!m) return [0, 0, 0];
+  const v = parseInt(m[1], 16);
+  return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+}
+function pgPsNum(n) {
+  const s = String(Math.round(n * 100) / 100);
+  return s === '-0' ? '0' : s;
+}
+function pgPsColor(rgb) {
+  return pgPsNum(rgb[0]) + ' ' + pgPsNum(rgb[1]) + ' ' + pgPsNum(rgb[2]) + ' setrgbcolor';
+}
+function pgAttr(tag, name) {
+  const m = tag.match(new RegExp(name + '="([^"]*)"'));
+  return m ? m[1] : null;
+}
+function pgArcSegments(x1, y1, rx, ry, largeArc, sweep, x2, y2) {
+  let r = Math.max(rx, ry);
+  const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
+  const d2 = dx * dx + dy * dy;
+  if (d2 > r * r) r = Math.sqrt(d2);
+  const d = Math.sqrt(d2);
+  const h = Math.sqrt(Math.max(0, r * r - d2));
+  const f = d === 0 ? 0 : (largeArc !== sweep ? h / d : -h / d);
+  const cx = (x1 + x2) / 2 + f * dy;
+  const cy = (y1 + y2) / 2 - f * dx;
+  const a1 = Math.atan2((y1 - cy) / r, (x1 - cx) / r);
+  const a2 = Math.atan2((y2 - cy) / r, (x2 - cx) / r);
+  let da = a2 - a1;
+  if (sweep === 1 && da < 0) da += Math.PI * 2;
+  if (sweep === 0 && da > 0) da -= Math.PI * 2;
+  if (largeArc === 1 && Math.abs(da) < Math.PI) da += da > 0 ? Math.PI * 2 : -Math.PI * 2;
+  if (largeArc === 0 && Math.abs(da) > Math.PI) da += da > 0 ? -Math.PI * 2 : Math.PI * 2;
+  const n = Math.max(1, Math.ceil(Math.abs(da) / (Math.PI / 2)));
+  const step = da / n;
+  const segs = [];
+  for (let k = 0; k < n; k++) {
+    const s0 = a1 + step * k, s1 = a1 + step * (k + 1);
+    const kk = 4 / 3 * Math.tan((s1 - s0) / 4);
+    const p0x = cx + r * Math.cos(s0), p0y = cy + r * Math.sin(s0);
+    const p3x = cx + r * Math.cos(s1), p3y = cy + r * Math.sin(s1);
+    const c1x = p0x - kk * r * Math.sin(s0), c1y = p0y + kk * r * Math.cos(s0);
+    const c2x = p3x + kk * r * Math.sin(s1), c2y = p3y - kk * r * Math.cos(s1);
+    segs.push([c1x, c1y, c2x, c2y, p3x, p3y]);
+  }
+  return segs;
+}
+function pgSvgPathToPs(d, scale, S) {
+  const tokens = d.match(/[MLCQAZ]|-?\d*\.?\d+/g) || [];
+  let i = 0, cx = 0, cy = 0, sx = 0, sy = 0;
+  let out = '';
+  const X = (x) => pgPsNum(x * scale);
+  const Y = (y) => pgPsNum(S - y * scale);
+  const cubic = (x1, y1, x2, y2, x3, y3) => {
+    out += X(x1) + ' ' + Y(y1) + ' ' + X(x2) + ' ' + Y(y2) + ' ' + X(x3) + ' ' + Y(y3) + ' curveto\n';
+  };
+  while (i < tokens.length) {
+    const cmd = tokens[i++];
+    if (cmd === 'M') {
+      cx = parseFloat(tokens[i++]); cy = parseFloat(tokens[i++]);
+      sx = cx; sy = cy;
+      out += X(cx) + ' ' + Y(cy) + ' moveto\n';
+    } else if (cmd === 'L') {
+      cx = parseFloat(tokens[i++]); cy = parseFloat(tokens[i++]);
+      out += X(cx) + ' ' + Y(cy) + ' lineto\n';
+    } else if (cmd === 'C') {
+      const x1 = parseFloat(tokens[i++]), y1 = parseFloat(tokens[i++]);
+      const x2 = parseFloat(tokens[i++]), y2 = parseFloat(tokens[i++]);
+      cx = parseFloat(tokens[i++]); cy = parseFloat(tokens[i++]);
+      cubic(x1, y1, x2, y2, cx, cy);
+    } else if (cmd === 'Q') {
+      const qx = parseFloat(tokens[i++]), qy = parseFloat(tokens[i++]);
+      const x2 = parseFloat(tokens[i++]), y2 = parseFloat(tokens[i++]);
+      const c1x = cx + 2 / 3 * (qx - cx), c1y = cy + 2 / 3 * (qy - cy);
+      const c2x = x2 + 2 / 3 * (qx - x2), c2y = y2 + 2 / 3 * (qy - y2);
+      cubic(c1x, c1y, c2x, c2y, x2, y2);
+      cx = x2; cy = y2;
+    } else if (cmd === 'A') {
+      const rx = parseFloat(tokens[i++]), ry = parseFloat(tokens[i++]);
+      i++;
+      const large = parseFloat(tokens[i++]), sweep = parseFloat(tokens[i++]);
+      const x2 = parseFloat(tokens[i++]), y2 = parseFloat(tokens[i++]);
+      const segs = pgArcSegments(cx, cy, rx, ry, large, sweep, x2, y2);
+      for (const s of segs) cubic(s[0], s[1], s[2], s[3], s[4], s[5]);
+      cx = x2; cy = y2;
+    } else if (cmd === 'Z') {
+      out += 'closepath\n';
+      cx = sx; cy = sy;
+    }
+  }
+  return out;
+}
+function pgSvgToEps(p, size) {
+  const S = size || 1000;
+  const scale = S / 1000;
+  const svg = pgBuildSvg(p, 1000);
+  const inner = svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  const body = inner.replace(/<defs>[\s\S]*?<\/defs>/g, '');
+  const lines = [];
+  lines.push('%!PS-Adobe-3.0 EPSF-3.0');
+  lines.push('%%Creator: Image Tools Pattern Generator');
+  lines.push('%%Title: ' + pgFileBase() + '.eps');
+  lines.push('%%BoundingBox: 0 0 ' + S + ' ' + S);
+  lines.push('%%HiResBoundingBox: 0 0 ' + S + ' ' + S);
+  lines.push('%%EndComments');
+  const tagRe = /<\/?([a-zA-Z]+)([^>]*)\/?>/g;
+  let m, clipDepth = 0;
+  const X = (x) => pgPsNum(x * scale);
+  const Y = (y) => pgPsNum(S - y * scale);
+  while ((m = tagRe.exec(body)) !== null) {
+    const tag = m[0], name = m[1];
+    const closing = tag.charAt(1) === '/';
+    if (closing) {
+      if (name === 'g' && clipDepth > 0) { lines.push('grestore'); clipDepth--; }
+      continue;
+    }
+    if (name === 'g') {
+      if (/clip-path/.test(tag)) {
+        lines.push('gsave');
+        lines.push('newpath ' + X(0) + ' ' + Y(1000) + ' moveto ' + X(1000) + ' ' + Y(1000) + ' lineto ' + X(1000) + ' ' + Y(0) + ' lineto ' + X(0) + ' ' + Y(0) + ' lineto closepath clip');
+        clipDepth++;
+      }
+      continue;
+    }
+    if (name === 'defs' || name === 'clipPath') continue;
+    const fill = pgAttr(tag, 'fill');
+    const stroke = pgAttr(tag, 'stroke');
+    const sw = parseFloat(pgAttr(tag, 'stroke-width') || '2') * scale;
+    let ps = '';
+    if (name === 'path') {
+      ps = pgSvgPathToPs(pgAttr(tag, 'd') || '', scale, S);
+    } else if (name === 'polygon') {
+      const pts = (pgAttr(tag, 'points') || '').trim().split(/[\s,]+/).map(Number);
+      if (pts.length >= 4) {
+        ps = 'newpath ' + X(pts[0]) + ' ' + Y(pts[1]) + ' moveto\n';
+        for (let k = 2; k + 1 < pts.length; k += 2) ps += X(pts[k]) + ' ' + Y(pts[k + 1]) + ' lineto\n';
+        ps += 'closepath\n';
+      }
+    } else if (name === 'circle') {
+      const cx = parseFloat(pgAttr(tag, 'cx') || '0'), cy = parseFloat(pgAttr(tag, 'cy') || '0');
+      const r = parseFloat(pgAttr(tag, 'r') || '0');
+      ps = 'newpath ' + X(cx) + ' ' + Y(cy) + ' ' + pgPsNum(r * scale) + ' 0 360 arc\n';
+    } else if (name === 'rect') {
+      const x = parseFloat(pgAttr(tag, 'x') || '0'), y = parseFloat(pgAttr(tag, 'y') || '0');
+      const w = parseFloat(pgAttr(tag, 'width') || '0'), h = parseFloat(pgAttr(tag, 'height') || '0');
+      ps = 'newpath ' + X(x) + ' ' + Y(y + h) + ' moveto ' + X(x + w) + ' ' + Y(y + h) + ' lineto ' + X(x + w) + ' ' + Y(y) + ' lineto ' + X(x) + ' ' + Y(y) + ' lineto closepath\n';
+    } else if (name === 'line') {
+      const x1 = parseFloat(pgAttr(tag, 'x1') || '0'), y1 = parseFloat(pgAttr(tag, 'y1') || '0');
+      const x2 = parseFloat(pgAttr(tag, 'x2') || '0'), y2 = parseFloat(pgAttr(tag, 'y2') || '0');
+      ps = 'newpath ' + X(x1) + ' ' + Y(y1) + ' moveto ' + X(x2) + ' ' + Y(y2) + ' lineto\n';
+    } else {
+      continue;
+    }
+    if (!ps) continue;
+    if (name === 'path') ps = 'newpath\n' + ps;
+    if (fill && fill !== 'none') {
+      lines.push(ps + pgPsColor(pgRgb(fill)) + ' fill');
+    }
+    if (stroke && stroke !== 'none') {
+      lines.push(ps + pgPsNum(sw) + ' setlinewidth ' + pgPsColor(pgRgb(stroke)) + ' stroke');
+    }
+  }
+  while (clipDepth > 0) { lines.push('grestore'); clipDepth--; }
+  lines.push('showpage');
+  lines.push('%%EOF');
+  return lines.join('\n') + '\n';
+}
+function downloadPatternEps() {
+  const size = Number($('pgSize').value) || 1024;
+  try {
+    const eps = pgSvgToEps(pgReadParams(), size);
+    downloadBlob(new Blob([eps], { type: 'application/postscript' }), pgFileBase() + '.eps');
+    showStatus('EPS downloaded.', 'ok');
+  } catch (err) {
+    showStatus('EPS download failed: ' + (err && err.message ? err.message : 'an error occurred.'), 'err');
+  }
+}
 function pgReadParams() {
   return {
     pattern: $('pgPattern').value,
@@ -1771,6 +2259,51 @@ function pgReadParams() {
     spacing: Number($('pgSpacing').value),
     relax: Number($('pgRelax').value),
     seed: Math.max(0, Math.floor(Number($('pgSeed').value) || 0)),
+    dotSpacing: pgVal('pgDotSpacing', 50),
+    dotSize: pgVal('pgDotSize', 6),
+    truchetSize: pgVal('pgTruchetSize', 100),
+    truchetSeed: Math.max(0, Math.floor(pgVal('pgTruchetSeed', 1))),
+    hexSize: pgVal('pgHexSize', 60),
+    hexWeight: pgVal('pgHexWeight', 2),
+    waveLines: pgVal('pgWaveLines', 12),
+    waveAmp: pgVal('pgWaveAmp', 25),
+    waveFreq: pgVal('pgWaveFreq', 3),
+    wrRings: pgVal('pgWrRings', 12),
+    wrAmp: pgVal('pgWAmp', 15),
+    wrLobes: pgVal('pgWLobes', 8),
+    htMax: pgVal('pgHtMax', 16),
+    htMin: pgVal('pgHtMin', 2),
+    htAngle: pgVal('pgHtAngle', 45),
+    stipCount: pgVal('pgStipCount', 1500),
+    stipSeed: Math.max(0, Math.floor(pgVal('pgStipSeed', 1))),
+    stipSize: pgVal('pgStipSize', 2.5),
+    hatchAngle: pgVal('pgHatchAngle', 45),
+    hatchGap: pgVal('pgHatchGap', 30),
+    hatchCross: pgChecked('pgHatchCross'),
+    penSize: pgVal('pgPenSize', 60),
+    penIter: pgVal('pgPenIter', 2),
+    treeDepth: pgVal('pgTreeDepth', 5),
+    treeAngle: pgVal('pgTreeAngle', 25),
+    treeShrink: pgVal('pgTreeShrink', 70),
+    flLines: pgVal('pgFlLines', 30),
+    flFlow: pgVal('pgFlFlow', 50),
+    flSeed: Math.max(0, Math.floor(pgVal('pgFlSeed', 1))),
+    sbRays: pgVal('pgSbRays', 24),
+    sbLen: pgVal('pgSbLen', 460),
+    sbInner: pgVal('pgSbInner', 0),
+    ccCount: pgVal('pgCcCount', 16),
+    ccGap: pgVal('pgCcGap', 30),
+    ckCols: pgVal('pgCkCols', 8),
+    ckRows: pgVal('pgCkRows', 8),
+    ckOffset: pgChecked('pgCkOffset'),
+    zzRows: pgVal('pgZzRows', 8),
+    zzAmp: pgVal('pgZzAmp', 30),
+    zzWaves: pgVal('pgZzWaves', 6),
+    spTurns: pgVal('pgSpTurns', 5),
+    spGap: pgVal('pgSpGap', 80),
+    ctRings: pgVal('pgCtRings', 12),
+    ctRough: pgVal('pgCtRough', 15),
+    ctSeed: Math.max(0, Math.floor(pgVal('pgCtSeed', 1))),
     color: $('pgColor').value,
     bg: $('pgBg').value,
   };
@@ -1782,28 +2315,28 @@ function pgBuildSvg(p, size) {
     inner += pgGuillochePaths(p).map((d) => '<path d="' + d + '" fill="none" stroke="' + p.color + '" stroke-width="2"/>').join('');
   } else if (p.pattern === 'spirograph') {
     inner += '<path d="' + pgSpirographPath(p) + '" fill="none" stroke="' + p.color + '" stroke-width="2"/>';
-  } else {
+  } else if (p.pattern === 'voronoi') {
     inner += pgVoronoiCells(p).map((poly) => '<polygon points="' + poly.map((pt) => pgFmt(pt[0]) + ',' + pgFmt(pt[1])).join(' ') + '" fill="none" stroke="' + p.color + '" stroke-width="2"/>').join('');
+  } else {
+    const b = PG_NEW_BUILDERS[p.pattern];
+    if (b) inner += b(p);
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + S + '" height="' + S + '" viewBox="0 0 1000 1000">' + inner + '</svg>';
 }
 function renderPattern() {
   const p = pgReadParams();
-  $('pgGroup-guilloche').hidden = p.pattern !== 'guilloche';
-  $('pgGroup-spirograph').hidden = p.pattern !== 'spirograph';
-  $('pgGroup-voronoi').hidden = p.pattern !== 'voronoi';
+  document.querySelectorAll('#panel-pattern [id^="pgGroup-"]').forEach((g) => { g.hidden = g.id !== 'pgGroup-' + p.pattern; });
   $('pgPreview').innerHTML = pgBuildSvg(p, 1000);
 }
 function pgFileBase() {
-  const p = pgReadParams();
-  return p.pattern === 'guilloche' ? 'guilloche-rosette' : p.pattern === 'spirograph' ? 'spirograph-star' : 'voronoi-cells';
+  return PG_FILE_NAMES[pgReadParams().pattern] || 'pattern';
 }
 function downloadPatternSvg() {
   const svg = pgBuildSvg(pgReadParams(), 1000);
   downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), pgFileBase() + '.svg');
   showStatus('SVG downloaded.', 'ok');
 }
-async function downloadPatternPng() {
+async function downloadPatternJpg() {
   const size = Number($('pgSize').value) || 1024;
   try {
     const blob = svgToBlob(pgBuildSvg(pgReadParams(), 1000), size);
@@ -1811,11 +2344,11 @@ async function downloadPatternPng() {
     const c = document.createElement('canvas');
     c.width = size; c.height = size;
     c.getContext('2d').drawImage(img, 0, 0, size, size);
-    const out = await canvasToBlob(c, 'png');
-    downloadBlob(out, pgFileBase() + '-' + size + 'px.png');
-    showStatus('PNG downloaded.', 'ok');
+    const out = await canvasToBlob(c, 'jpeg', 0.92);
+    downloadBlob(out, pgFileBase() + '-' + size + 'px.jpg');
+    showStatus('JPG downloaded.', 'ok');
   } catch (err) {
-    showStatus('PNG download failed: ' + (err && err.message ? err.message : 'an error occurred.'), 'err');
+    showStatus('JPG download failed: ' + (err && err.message ? err.message : 'an error occurred.'), 'err');
   }
 }
 
@@ -1962,7 +2495,15 @@ function init() {
 
   $('pgPattern').addEventListener('change', renderPattern);
   ['pgLines', 'pgWaves', 'pgRMin', 'pgRMax', 'pgAmp', 'pgWaves2', 'pgAmp2', 'pgTwist',
-   'pgRing', 'pgWheel', 'pgPen', 'pgSpacing', 'pgRelax'].forEach((id) => {
+   'pgRing', 'pgWheel', 'pgPen', 'pgSpacing', 'pgRelax',
+   'pgDotSpacing', 'pgDotSize', 'pgTruchetSize', 'pgHexSize', 'pgHexWeight',
+   'pgWaveLines', 'pgWaveAmp', 'pgWaveFreq', 'pgWrRings', 'pgWAmp', 'pgWLobes',
+   'pgHtMax', 'pgHtMin', 'pgHtAngle', 'pgStipCount', 'pgStipSize',
+   'pgHatchAngle', 'pgHatchGap', 'pgPenSize', 'pgPenIter',
+   'pgTreeDepth', 'pgTreeAngle', 'pgTreeShrink', 'pgFlLines', 'pgFlFlow',
+   'pgSbRays', 'pgSbLen', 'pgSbInner', 'pgCcCount', 'pgCcGap',
+   'pgCkCols', 'pgCkRows', 'pgZzRows', 'pgZzAmp', 'pgZzWaves',
+   'pgSpTurns', 'pgSpGap', 'pgCtRings', 'pgCtRough'].forEach((id) => {
     $(id).addEventListener('input', () => {
       const val = $(id + 'Val');
       if (val) val.textContent = $(id).value;
@@ -1974,10 +2515,23 @@ function init() {
     $('pgSeed').value = String(Math.floor(Math.random() * 9999) + 1);
     renderPattern();
   });
+  document.querySelectorAll('#panel-pattern .pg-seed').forEach((el) => {
+    el.addEventListener('input', renderPattern);
+  });
+  document.querySelectorAll('#panel-pattern .pg-seed-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const t = $(b.dataset.target);
+      if (t) { t.value = String(Math.floor(Math.random() * 9999) + 1); renderPattern(); }
+    });
+  });
+  ['pgHatchCross', 'pgCkOffset'].forEach((id) => {
+    $(id).addEventListener('change', renderPattern);
+  });
   $('pgColor').addEventListener('input', renderPattern);
   $('pgBg').addEventListener('input', renderPattern);
   $('pgDownloadSvg').addEventListener('click', downloadPatternSvg);
-  $('pgDownloadPng').addEventListener('click', downloadPatternPng);
+  $('pgDownloadJpg').addEventListener('click', downloadPatternJpg);
+  $('pgDownloadEps').addEventListener('click', downloadPatternEps);
   renderPattern();
 
   showStatus('Choose an image to start.');

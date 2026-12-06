@@ -418,12 +418,29 @@
 
     <section class="card tool-panel" id="panel-pattern" hidden>
       <h3>Pattern Generator</h3>
-      <p class="hint">No image needed. Pick a pattern, move the sliders, and download the result as SVG or PNG. Everything is drawn in your browser.</p>
+      <p class="hint">No image needed. Pick a pattern, move the sliders, and download the result as SVG, JPG, or EPS. Everything is drawn in your browser.</p>
       <label>Pattern
         <select id="pgPattern">
           <option value="guilloche">Guilloche Rosette</option>
           <option value="spirograph">Spirograph</option>
           <option value="voronoi">Voronoi Cells</option>
+          <option value="dots">Dot Grid</option>
+          <option value="truchet">Truchet Tiles</option>
+          <option value="tessellation">Hexagonal Tessellation</option>
+          <option value="waves">Line Waves</option>
+          <option value="wavyrings">Wavy Rings</option>
+          <option value="halftone">Halftone</option>
+          <option value="stippling">Stippling</option>
+          <option value="hatching">Hatching</option>
+          <option value="penrose">Penrose Star Tiling</option>
+          <option value="fractaltree">Fractal Tree</option>
+          <option value="fieldlines">Field Lines</option>
+          <option value="sunburst">Sunburst</option>
+          <option value="concentric">Concentric Circles</option>
+          <option value="checker">Checkerboard</option>
+          <option value="zigzag">Zigzag Chevron</option>
+          <option value="spiral">Spiral</option>
+          <option value="contour">Contour Lines</option>
         </select>
       </label>
       <div id="pgGroup-guilloche">
@@ -475,6 +492,175 @@
           <button type="button" class="btn btn-small" id="pgSeedRandom">Random Seed</button>
         </div>
       </div>
+      <div id="pgGroup-dots" hidden>
+        <label>Spacing (px) <span id="pgDotSpacingVal">50</span>
+          <input type="range" id="pgDotSpacing" min="20" max="120" value="50">
+        </label>
+        <label>Dot size (px) <span id="pgDotSizeVal">6</span>
+          <input type="range" id="pgDotSize" min="2" max="20" value="6">
+        </label>
+      </div>
+      <div id="pgGroup-truchet" hidden>
+        <label>Tile size (px) <span id="pgTruchetSizeVal">100</span>
+          <input type="range" id="pgTruchetSize" min="40" max="200" value="100">
+        </label>
+        <div class="row wrap gap">
+          <label>Seed <input type="number" class="pg-seed" id="pgTruchetSeed" min="0" value="1"></label>
+          <button type="button" class="btn btn-small pg-seed-btn" data-target="pgTruchetSeed">Random Seed</button>
+        </div>
+      </div>
+      <div id="pgGroup-tessellation" hidden>
+        <label>Cell size (px) <span id="pgHexSizeVal">60</span>
+          <input type="range" id="pgHexSize" min="30" max="120" value="60">
+        </label>
+        <label>Line weight <span id="pgHexWeightVal">2</span>
+          <input type="range" id="pgHexWeight" min="1" max="8" value="2">
+        </label>
+      </div>
+      <div id="pgGroup-waves" hidden>
+        <label>Line count <span id="pgWaveLinesVal">12</span>
+          <input type="range" id="pgWaveLines" min="4" max="40" value="12">
+        </label>
+        <label>Amplitude (px) <span id="pgWaveAmpVal">25</span>
+          <input type="range" id="pgWaveAmp" min="0" max="60" value="25">
+        </label>
+        <label>Frequency <span id="pgWaveFreqVal">3</span>
+          <input type="range" id="pgWaveFreq" min="1" max="12" value="3">
+        </label>
+      </div>
+      <div id="pgGroup-wavyrings" hidden>
+        <label>Ring count <span id="pgWrRingsVal">12</span>
+          <input type="range" id="pgWrRings" min="4" max="30" value="12">
+        </label>
+        <label>Amplitude (px) <span id="pgWAmpVal">15</span>
+          <input type="range" id="pgWAmp" min="0" max="40" value="15">
+        </label>
+        <label>Lobes <span id="pgWLobesVal">8</span>
+          <input type="range" id="pgWLobes" min="3" max="16" value="8">
+        </label>
+      </div>
+      <div id="pgGroup-halftone" hidden>
+        <label>Max dot size (px) <span id="pgHtMaxVal">16</span>
+          <input type="range" id="pgHtMax" min="4" max="30" value="16">
+        </label>
+        <label>Min dot size (px) <span id="pgHtMinVal">2</span>
+          <input type="range" id="pgHtMin" min="1" max="10" value="2">
+        </label>
+        <label>Gradient angle (degrees) <span id="pgHtAngleVal">45</span>
+          <input type="range" id="pgHtAngle" min="0" max="360" value="45">
+        </label>
+      </div>
+      <div id="pgGroup-stippling" hidden>
+        <label>Dot count <span id="pgStipCountVal">1500</span>
+          <input type="range" id="pgStipCount" min="200" max="4000" step="50" value="1500">
+        </label>
+        <label>Dot size (px) <span id="pgStipSizeVal">2.5</span>
+          <input type="range" id="pgStipSize" min="1" max="6" step="0.5" value="2.5">
+        </label>
+        <div class="row wrap gap">
+          <label>Seed <input type="number" class="pg-seed" id="pgStipSeed" min="0" value="1"></label>
+          <button type="button" class="btn btn-small pg-seed-btn" data-target="pgStipSeed">Random Seed</button>
+        </div>
+      </div>
+      <div id="pgGroup-hatching" hidden>
+        <label>Angle (degrees) <span id="pgHatchAngleVal">45</span>
+          <input type="range" id="pgHatchAngle" min="0" max="180" value="45">
+        </label>
+        <label>Spacing (px) <span id="pgHatchGapVal">30</span>
+          <input type="range" id="pgHatchGap" min="10" max="80" value="30">
+        </label>
+        <label class="check"><input type="checkbox" id="pgHatchCross"> Cross-hatch</label>
+      </div>
+      <div id="pgGroup-penrose" hidden>
+        <label>Star size (px) <span id="pgPenSizeVal">60</span>
+          <input type="range" id="pgPenSize" min="30" max="120" value="60">
+        </label>
+        <label>Layers <span id="pgPenIterVal">2</span>
+          <input type="range" id="pgPenIter" min="1" max="3" value="2">
+        </label>
+      </div>
+      <div id="pgGroup-fractaltree" hidden>
+        <label>Depth <span id="pgTreeDepthVal">5</span>
+          <input type="range" id="pgTreeDepth" min="2" max="8" value="5">
+        </label>
+        <label>Branch angle (degrees) <span id="pgTreeAngleVal">25</span>
+          <input type="range" id="pgTreeAngle" min="10" max="60" value="25">
+        </label>
+        <label>Shrink (%) <span id="pgTreeShrinkVal">70</span>
+          <input type="range" id="pgTreeShrink" min="50" max="80" step="5" value="70">
+        </label>
+      </div>
+      <div id="pgGroup-fieldlines" hidden>
+        <label>Line count <span id="pgFlLinesVal">30</span>
+          <input type="range" id="pgFlLines" min="10" max="80" value="30">
+        </label>
+        <label>Flow <span id="pgFlFlowVal">50</span>
+          <input type="range" id="pgFlFlow" min="0" max="100" value="50">
+        </label>
+        <div class="row wrap gap">
+          <label>Seed <input type="number" class="pg-seed" id="pgFlSeed" min="0" value="1"></label>
+          <button type="button" class="btn btn-small pg-seed-btn" data-target="pgFlSeed">Random Seed</button>
+        </div>
+      </div>
+      <div id="pgGroup-sunburst" hidden>
+        <label>Ray count <span id="pgSbRaysVal">24</span>
+          <input type="range" id="pgSbRays" min="8" max="72" value="24">
+        </label>
+        <label>Ray length (px) <span id="pgSbLenVal">460</span>
+          <input type="range" id="pgSbLen" min="200" max="500" step="10" value="460">
+        </label>
+        <label>Inner radius (px) <span id="pgSbInnerVal">0</span>
+          <input type="range" id="pgSbInner" min="0" max="200" step="10" value="0">
+        </label>
+      </div>
+      <div id="pgGroup-concentric" hidden>
+        <label>Count <span id="pgCcCountVal">16</span>
+          <input type="range" id="pgCcCount" min="4" max="40" value="16">
+        </label>
+        <label>Spacing (px) <span id="pgCcGapVal">30</span>
+          <input type="range" id="pgCcGap" min="10" max="60" value="30">
+        </label>
+      </div>
+      <div id="pgGroup-checker" hidden>
+        <label>Columns <span id="pgCkColsVal">8</span>
+          <input type="range" id="pgCkCols" min="2" max="16" value="8">
+        </label>
+        <label>Rows <span id="pgCkRowsVal">8</span>
+          <input type="range" id="pgCkRows" min="2" max="16" value="8">
+        </label>
+        <label class="check"><input type="checkbox" id="pgCkOffset"> Offset rows</label>
+      </div>
+      <div id="pgGroup-zigzag" hidden>
+        <label>Rows <span id="pgZzRowsVal">8</span>
+          <input type="range" id="pgZzRows" min="3" max="20" value="8">
+        </label>
+        <label>Amplitude (px) <span id="pgZzAmpVal">30</span>
+          <input type="range" id="pgZzAmp" min="10" max="80" value="30">
+        </label>
+        <label>Waves <span id="pgZzWavesVal">6</span>
+          <input type="range" id="pgZzWaves" min="2" max="16" value="6">
+        </label>
+      </div>
+      <div id="pgGroup-spiral" hidden>
+        <label>Turns <span id="pgSpTurnsVal">5</span>
+          <input type="range" id="pgSpTurns" min="1" max="10" value="5">
+        </label>
+        <label>Gap (px) <span id="pgSpGapVal">80</span>
+          <input type="range" id="pgSpGap" min="20" max="120" step="5" value="80">
+        </label>
+      </div>
+      <div id="pgGroup-contour" hidden>
+        <label>Rings <span id="pgCtRingsVal">12</span>
+          <input type="range" id="pgCtRings" min="5" max="30" value="12">
+        </label>
+        <label>Roughness (px) <span id="pgCtRoughVal">15</span>
+          <input type="range" id="pgCtRough" min="0" max="40" value="15">
+        </label>
+        <div class="row wrap gap">
+          <label>Seed <input type="number" class="pg-seed" id="pgCtSeed" min="0" value="1"></label>
+          <button type="button" class="btn btn-small pg-seed-btn" data-target="pgCtSeed">Random Seed</button>
+        </div>
+      </div>
       <div class="row wrap gap">
         <label>Line color <input type="color" id="pgColor" value="#000000"></label>
         <label>Background color <input type="color" id="pgBg" value="#ffffff"></label>
@@ -490,7 +676,8 @@
       <div id="pgPreview" class="qr-out"></div>
       <div class="row wrap gap">
         <button type="button" class="btn btn-primary" id="pgDownloadSvg">Download SVG</button>
-        <button type="button" class="btn" id="pgDownloadPng">Download PNG</button>
+        <button type="button" class="btn" id="pgDownloadJpg">Download JPG</button>
+        <button type="button" class="btn" id="pgDownloadEps">Download EPS</button>
       </div>
       <p class="hint" id="pgStatus"></p>
     </section>
