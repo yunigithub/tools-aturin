@@ -1765,7 +1765,7 @@ function pgChecked(id) {
   return el ? el.checked : false;
 }
 function pgPath(d, p, sw) {
-  return '<path d="' + d + '" fill="none" stroke="' + p.color + '" stroke-width="' + (sw || 2) + '"/>';
+  return '<path d="' + d + '" fill="none" stroke="' + p.color + '" stroke-width="' + (sw || p.thickness || 2) + '"/>';
 }
 function pgStarPoints(cx, cy, rOut, rIn, rot) {
   const pts = [];
@@ -1810,7 +1810,7 @@ function pgTruchet(p) {
   return out;
 }
 function pgTessellation(p) {
-  const s = Math.max(15, p.hexSize), w = Math.max(1, p.hexWeight);
+  const s = Math.max(15, p.hexSize), w = Math.max(0.5, p.thickness || 2);
   const dx = Math.sqrt(3) * s, dy = 1.5 * s;
   let out = '';
   let row = 0;
@@ -1893,7 +1893,7 @@ function pgHatching(p) {
     let s = '';
     for (let off = -707; off <= 707; off += Math.max(4, p.hatchGap)) {
       const cx = 500 + nx * off, cy = 500 + ny * off;
-      s += '<line x1="' + pgFmt(cx - dx * 800) + '" y1="' + pgFmt(cy - dy * 800) + '" x2="' + pgFmt(cx + dx * 800) + '" y2="' + pgFmt(cy + dy * 800) + '" stroke="' + p.color + '" stroke-width="2"/>';
+      s += '<line x1="' + pgFmt(cx - dx * 800) + '" y1="' + pgFmt(cy - dy * 800) + '" x2="' + pgFmt(cx + dx * 800) + '" y2="' + pgFmt(cy + dy * 800) + '" stroke="' + p.color + '" stroke-width="' + (p.thickness || 2) + '"/>';
     }
     return s;
   };
@@ -1914,7 +1914,7 @@ function pgPenrose(p) {
         const sc = 1 - layer * 0.32;
         if (sc <= 0.2) break;
         const pts = pgStarPoints(cx + off, cy, R * sc, rIn * sc, row % 2 === 0 ? 0 : Math.PI / 5);
-        out += '<polygon points="' + pts.map((pt) => pgFmt(pt[0]) + ',' + pgFmt(pt[1])).join(' ') + '" fill="none" stroke="' + p.color + '" stroke-width="2"/>';
+        out += '<polygon points="' + pts.map((pt) => pgFmt(pt[0]) + ',' + pgFmt(pt[1])).join(' ') + '" fill="none" stroke="' + p.color + '" stroke-width="' + (p.thickness || 2) + '"/>';
       }
     }
   }
@@ -1976,7 +1976,7 @@ function pgConcentric(p) {
   const n = Math.max(1, Math.round(p.ccCount));
   let out = '';
   for (let i = 1; i <= n; i++) {
-    out += '<circle cx="500" cy="500" r="' + pgFmt(i * p.ccGap) + '" fill="none" stroke="' + p.color + '" stroke-width="2"/>';
+    out += '<circle cx="500" cy="500" r="' + pgFmt(i * p.ccGap) + '" fill="none" stroke="' + p.color + '" stroke-width="' + (p.thickness || 2) + '"/>';
   }
   return out;
 }
@@ -2064,6 +2064,45 @@ const PG_FILE_NAMES = {
   concentric: 'concentric-circles', checker: 'checkerboard', zigzag: 'zigzag-chevron', spiral: 'archimedes-spiral',
   contour: 'contour-lines',
 };
+const PG_STROKE_PATTERNS = ['guilloche', 'spirograph', 'voronoi', 'truchet', 'tessellation', 'waves', 'wavyrings', 'hatching', 'penrose', 'fractaltree', 'fieldlines', 'concentric', 'zigzag', 'spiral', 'contour'];
+const PG_PALETTES = [
+  { line: '#1A1A1A', bg: '#FFFFFF' },
+  { line: '#1B3A5C', bg: '#F5EFE0' },
+  { line: '#0C2E1E', bg: '#D8F3DC' },
+  { line: '#6D1A36', bg: '#FBEAEA' },
+  { line: '#0F4C5C', bg: '#E9D8A6' },
+  { line: '#232323', bg: '#E9C46A' },
+  { line: '#2B2D6E', bg: '#E6E6FA' },
+  { line: '#5A2A20', bg: '#F5E6D0' },
+  { line: '#065F46', bg: '#FFFBEB' },
+  { line: '#4A1942', bg: '#FFE5D9' },
+  { line: '#023E8A', bg: '#CAF0F8' },
+  { line: '#9C4221', bg: '#E9EFE3' },
+  { line: '#111111', bg: '#FFD60A' },
+  { line: '#F8F9FA', bg: '#14213D' },
+  { line: '#9D0208', bg: '#FFFFFF' },
+  { line: '#334155', bg: '#F1F5F9' },
+];
+let pgPaletteDeck = [];
+function pgRandomPalette() {
+  if (pgPaletteDeck.length === 0) {
+    pgPaletteDeck = PG_PALETTES.map((_, i) => i);
+    for (let i = pgPaletteDeck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pgPaletteDeck[i]; pgPaletteDeck[i] = pgPaletteDeck[j]; pgPaletteDeck[j] = tmp;
+    }
+    const cur = ($('pgColor').value + '|' + $('pgBg').value).toLowerCase();
+    const first = PG_PALETTES[pgPaletteDeck[0]];
+    if (pgPaletteDeck.length > 1 && (first.line + '|' + first.bg).toLowerCase() === cur) {
+      const tmp = pgPaletteDeck[0]; pgPaletteDeck[0] = pgPaletteDeck[1]; pgPaletteDeck[1] = tmp;
+    }
+  }
+  const pal = PG_PALETTES[pgPaletteDeck.pop()];
+  $('pgColor').value = pal.line;
+  $('pgBg').value = pal.bg;
+  renderPattern();
+}
+
 function pgRgb(color) {
   const m = /^#([0-9a-fA-F]{6})$/.exec(color || '');
   if (!m) return [0, 0, 0];
@@ -2233,7 +2272,7 @@ function pgSvgToEps(p, size) {
   return lines.join('\n') + '\n';
 }
 function downloadPatternEps() {
-  const size = Number($('pgSize').value) || 1024;
+  const size = Number($('pgSize').value) || 6000;
   try {
     const eps = pgSvgToEps(pgReadParams(), size);
     downloadBlob(new Blob([eps], { type: 'application/postscript' }), pgFileBase() + '.eps');
@@ -2264,7 +2303,6 @@ function pgReadParams() {
     truchetSize: pgVal('pgTruchetSize', 100),
     truchetSeed: Math.max(0, Math.floor(pgVal('pgTruchetSeed', 1))),
     hexSize: pgVal('pgHexSize', 60),
-    hexWeight: pgVal('pgHexWeight', 2),
     waveLines: pgVal('pgWaveLines', 12),
     waveAmp: pgVal('pgWaveAmp', 25),
     waveFreq: pgVal('pgWaveFreq', 3),
@@ -2304,6 +2342,7 @@ function pgReadParams() {
     ctRings: pgVal('pgCtRings', 12),
     ctRough: pgVal('pgCtRough', 15),
     ctSeed: Math.max(0, Math.floor(pgVal('pgCtSeed', 1))),
+    thickness: pgVal('pgThickness', 2),
     color: $('pgColor').value,
     bg: $('pgBg').value,
   };
@@ -2312,11 +2351,11 @@ function pgBuildSvg(p, size) {
   const S = size || 1000;
   let inner = '<rect width="1000" height="1000" fill="' + p.bg + '"/>';
   if (p.pattern === 'guilloche') {
-    inner += pgGuillochePaths(p).map((d) => '<path d="' + d + '" fill="none" stroke="' + p.color + '" stroke-width="2"/>').join('');
+    inner += pgGuillochePaths(p).map((d) => '<path d="' + d + '" fill="none" stroke="' + p.color + '" stroke-width="' + (p.thickness || 2) + '"/>').join('');
   } else if (p.pattern === 'spirograph') {
-    inner += '<path d="' + pgSpirographPath(p) + '" fill="none" stroke="' + p.color + '" stroke-width="2"/>';
+    inner += '<path d="' + pgSpirographPath(p) + '" fill="none" stroke="' + p.color + '" stroke-width="' + (p.thickness || 2) + '"/>';
   } else if (p.pattern === 'voronoi') {
-    inner += pgVoronoiCells(p).map((poly) => '<polygon points="' + poly.map((pt) => pgFmt(pt[0]) + ',' + pgFmt(pt[1])).join(' ') + '" fill="none" stroke="' + p.color + '" stroke-width="2"/>').join('');
+    inner += pgVoronoiCells(p).map((poly) => '<polygon points="' + poly.map((pt) => pgFmt(pt[0]) + ',' + pgFmt(pt[1])).join(' ') + '" fill="none" stroke="' + p.color + '" stroke-width="' + (p.thickness || 2) + '"/>').join('');
   } else {
     const b = PG_NEW_BUILDERS[p.pattern];
     if (b) inner += b(p);
@@ -2326,6 +2365,8 @@ function pgBuildSvg(p, size) {
 function renderPattern() {
   const p = pgReadParams();
   document.querySelectorAll('#panel-pattern [id^="pgGroup-"]').forEach((g) => { g.hidden = g.id !== 'pgGroup-' + p.pattern; });
+  const tw = $('pgThicknessWrap');
+  if (tw) tw.style.display = PG_STROKE_PATTERNS.indexOf(p.pattern) === -1 ? 'none' : '';
   $('pgPreview').innerHTML = pgBuildSvg(p, 1000);
 }
 function pgFileBase() {
@@ -2337,7 +2378,7 @@ function downloadPatternSvg() {
   showStatus('SVG downloaded.', 'ok');
 }
 async function downloadPatternJpg() {
-  const size = Number($('pgSize').value) || 1024;
+  const size = Number($('pgSize').value) || 6000;
   try {
     const blob = svgToBlob(pgBuildSvg(pgReadParams(), 1000), size);
     const img = await loadImage(blob);
@@ -2496,7 +2537,7 @@ function init() {
   $('pgPattern').addEventListener('change', renderPattern);
   ['pgLines', 'pgWaves', 'pgRMin', 'pgRMax', 'pgAmp', 'pgWaves2', 'pgAmp2', 'pgTwist',
    'pgRing', 'pgWheel', 'pgPen', 'pgSpacing', 'pgRelax',
-   'pgDotSpacing', 'pgDotSize', 'pgTruchetSize', 'pgHexSize', 'pgHexWeight',
+   'pgDotSpacing', 'pgDotSize', 'pgTruchetSize', 'pgHexSize', 'pgThickness',
    'pgWaveLines', 'pgWaveAmp', 'pgWaveFreq', 'pgWrRings', 'pgWAmp', 'pgWLobes',
    'pgHtMax', 'pgHtMin', 'pgHtAngle', 'pgStipCount', 'pgStipSize',
    'pgHatchAngle', 'pgHatchGap', 'pgPenSize', 'pgPenIter',
@@ -2529,6 +2570,7 @@ function init() {
   });
   $('pgColor').addEventListener('input', renderPattern);
   $('pgBg').addEventListener('input', renderPattern);
+  $('pgPaletteRandom').addEventListener('click', pgRandomPalette);
   $('pgDownloadSvg').addEventListener('click', downloadPatternSvg);
   $('pgDownloadJpg').addEventListener('click', downloadPatternJpg);
   $('pgDownloadEps').addEventListener('click', downloadPatternEps);
