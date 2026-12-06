@@ -56,7 +56,8 @@
     "Remove Metadata",
     "Favicon",
     "Transparent Signature",
-    "A4 Photo Report"
+    "A4 Photo Report",
+    "Pattern Generator"
   ]
 }
 </script>
@@ -135,6 +136,7 @@
       <button type="button" class="tool-btn" data-tool="favicon">Favicon</button>
       <button type="button" class="tool-btn" data-tool="signature">Transparent Signature</button>
       <button type="button" class="tool-btn" data-tool="a4">A4 Photo Report</button>
+      <button type="button" class="tool-btn" data-tool="pattern">Pattern Generator</button>
       <a class="tool-link" href="https://tracedraw.github.io/tracedraw/" target="_blank" rel="noopener" title="Free open-source vector editor (CorelDRAW alternative) - opens in a new tab"><svg class="tool-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 L12.5 6.5 L8 14.5 L3.5 6.5 Z"/><path d="M8 6 L8 12"/><circle cx="8" cy="4.8" r="0.9" fill="currentColor" stroke="none"/></svg>Vector Editor<span class="new-badge">NEW</span></a>
     </div>
   </section>
@@ -412,6 +414,85 @@
         <button type="button" class="btn btn-primary" id="a4Build">Build Report</button>
         <button type="button" class="btn" id="a4Print">Print / Save PDF</button>
       </div>
+    </section>
+
+    <section class="card tool-panel" id="panel-pattern" hidden>
+      <h3>Pattern Generator</h3>
+      <p class="hint">No image needed. Pick a pattern, move the sliders, and download the result as SVG or PNG. Everything is drawn in your browser.</p>
+      <label>Pattern
+        <select id="pgPattern">
+          <option value="guilloche">Guilloche Rosette</option>
+          <option value="spirograph">Spirograph</option>
+          <option value="voronoi">Voronoi Cells</option>
+        </select>
+      </label>
+      <div id="pgGroup-guilloche">
+        <label>Line count <span id="pgLinesVal">18</span>
+          <input type="range" id="pgLines" min="4" max="40" value="18">
+        </label>
+        <label>Waves <span id="pgWavesVal">12</span>
+          <input type="range" id="pgWaves" min="1" max="24" value="12">
+        </label>
+        <label>Min radius (mm) <span id="pgRMinVal">20</span>
+          <input type="range" id="pgRMin" min="5" max="40" value="20">
+        </label>
+        <label>Max radius (mm) <span id="pgRMaxVal">46</span>
+          <input type="range" id="pgRMax" min="30" max="60" value="46">
+        </label>
+        <label>Amplitude (mm) <span id="pgAmpVal">3</span>
+          <input type="range" id="pgAmp" min="0" max="8" step="0.5" value="3">
+        </label>
+        <label>Second waves <span id="pgWaves2Val">5</span>
+          <input type="range" id="pgWaves2" min="0" max="12" value="5">
+        </label>
+        <label>Second amplitude (mm) <span id="pgAmp2Val">2</span>
+          <input type="range" id="pgAmp2" min="0" max="6" step="0.5" value="2">
+        </label>
+        <label>Twist (degrees) <span id="pgTwistVal">4</span>
+          <input type="range" id="pgTwist" min="0" max="360" value="4">
+        </label>
+      </div>
+      <div id="pgGroup-spirograph" hidden>
+        <label>Ring radius (mm) <span id="pgRingVal">40</span>
+          <input type="range" id="pgRing" min="20" max="60" value="40">
+        </label>
+        <label>Wheel radius (mm) <span id="pgWheelVal">15</span>
+          <input type="range" id="pgWheel" min="5" max="30" value="15">
+        </label>
+        <label>Pen distance (mm) <span id="pgPenVal">12</span>
+          <input type="range" id="pgPen" min="1" max="30" value="12">
+        </label>
+      </div>
+      <div id="pgGroup-voronoi" hidden>
+        <label>Spacing (mm) <span id="pgSpacingVal">12</span>
+          <input type="range" id="pgSpacing" min="6" max="20" value="12">
+        </label>
+        <label>Relax steps <span id="pgRelaxVal">3</span>
+          <input type="range" id="pgRelax" min="0" max="5" value="3">
+        </label>
+        <div class="row wrap gap">
+          <label>Seed <input type="number" id="pgSeed" min="0" value="1"></label>
+          <button type="button" class="btn btn-small" id="pgSeedRandom">Random Seed</button>
+        </div>
+      </div>
+      <div class="row wrap gap">
+        <label>Line color <input type="color" id="pgColor" value="#000000"></label>
+        <label>Background color <input type="color" id="pgBg" value="#ffffff"></label>
+        <label>Export size
+          <select id="pgSize">
+            <option value="512">512 px</option>
+            <option value="1024" selected>1024 px</option>
+            <option value="2048">2048 px</option>
+            <option value="4000">4000 px</option>
+          </select>
+        </label>
+      </div>
+      <div id="pgPreview" class="qr-out"></div>
+      <div class="row wrap gap">
+        <button type="button" class="btn btn-primary" id="pgDownloadSvg">Download SVG</button>
+        <button type="button" class="btn" id="pgDownloadPng">Download PNG</button>
+      </div>
+      <p class="hint" id="pgStatus"></p>
     </section>
 
     <section class="card tool-panel" id="panel-upscale" hidden>
